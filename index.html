@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>П'ять відкритих API</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>П'ять відкритих API</h1>
+    <p>Погода, курс валют, коти, столиці та живопис. Усі дані завантажує ваш браузер.</p>
+  </header>
+
+  <main>
+    <section class="card wide">
+      <div class="card-head"><h2>Погода</h2></div>
+      <div id="weather" class="content" aria-live="polite"></div>
+      <footer>Джерело: <a href="https://open-meteo.com/">Open-Meteo</a></footer>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Курс валют</h2></div>
+      <div id="rates" class="content" aria-live="polite"></div>
+      <footer>Джерело: <a href="https://bank.gov.ua/ua/open-data/api-dev">Національний банк України</a></footer>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Котячий факт</h2>
+        <button type="button" data-reload="cat">Інший факт</button>
+      </div>
+      <div id="cat" class="content" aria-live="polite"></div>
+      <footer>Джерело: <a href="https://github.com/wh-iterabb-it/meowfacts">MeowFacts</a></footer>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Столиці</h2>
+        <button type="button" data-reload="capitals">Інші країни</button>
+      </div>
+      <div id="capitals" class="content" aria-live="polite"></div>
+      <footer>
+        Джерела: <a href="https://countriesnow.space/">CountriesNow</a>,
+        <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a>,
+        <a href="https://flagcdn.com/">Flagcdn</a>
+      </footer>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Картина з Чикаго</h2>
+        <button type="button" data-reload="art">Інша картина</button>
+      </div>
+      <div id="art" class="content" aria-live="polite"></div>
+      <footer>Колекція: <a href="https://www.artic.edu/">Чиказький інститут мистецтв</a></footer>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
