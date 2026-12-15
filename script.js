@@ -339,6 +339,66 @@ async function renderPainting({ image, title, details, link, source }) {
       el('p', 'muted', `Завантажено через: ${source}`)));
 }
 
+// ---------- Асистент-анекдотник ----------
+// Браузер звертається до нашої функції /api/joke, а вона вже до моделі. Ключ є лише там.
+
+const chat = document.getElementById('chat');
+const jokeForm = document.getElementById('joke-form');
+const jokeInput = document.getElementById('joke-input');
+const topicButtons = document.querySelectorAll('#topics button');
+
+function addBubble(text, className = '') {
+  const bubble = el('p', `bubble ${className}`.trim(), text);
+  chat.append(bubble);
+  chat.scrollTop = chat.scrollHeight;
+  return bubble;
+}
+
+async function askJoke(message) {
+  const controls = [...topicButtons, jokeForm.querySelector('button')];
+  controls.forEach((button) => { button.disabled = true; });
+  addBubble(message, 'mine');
+  const answer = addBubble('Зараз, зараз, згадую…');
+
+  try {
+    const response = await fetch('/api/joke', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message }),
+      signal: AbortSignal.timeout(45000),
+    });
+    const data = await response.json();
+    answer.textContent = data.joke ?? data.message;
+    answer.classList.toggle('error', !response.ok);
+    if (response.ok) {
+      document.getElementById('jokes-left').textContent = `Лишилося сьогодні: ${data.remaining}.`;
+    }
+  } catch (error) {
+    // Немає інтернету або сервер відповів не тим, чого ми чекали.
+    console.error('joke', error);
+    answer.textContent = navigator.onLine
+      ? 'Я вам кричу через увесь двір, а ви не чуєте! Спробуйте ще раз за хвилинку.'
+      : 'Інтернет пішов на Ланжерон купатися. Як повернеться, спитайте ще раз.';
+    answer.classList.add('error');
+  } finally {
+    controls.forEach((button) => { button.disabled = false; });
+    chat.scrollTop = chat.scrollHeight;
+  }
+}
+
+topicButtons.forEach((button) => {
+  button.addEventListener('click', () => askJoke(`Розкажи анекдот. Тема: ${button.textContent}`));
+});
+
+jokeForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const message = jokeInput.value.trim();
+  // Enter спрацьовує навіть тоді, коли кнопка вимкнена
+  if (!message || jokeForm.querySelector('button').disabled) return;
+  jokeInput.value = '';
+  askJoke(message);
+});
+
 // ---------- Запуск ----------
 
 const LOADERS = {

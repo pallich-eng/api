@@ -14,6 +14,34 @@
 
   <main>
     <section class="card wide">
+      <div class="card-head"><h2>Асистент-анекдотник</h2></div>
+      <div class="content">
+        <div id="chat" class="chat" role="log" aria-label="Розмова з асистентом">
+          <p class="bubble">Шоб ви були здорові! Про шо вам розказати: за Одесу, за котів чи за той штучний інтелект?</p>
+        </div>
+        <div id="topics" class="topics">
+          <button type="button">Одеса</button>
+          <button type="button">Одеський гумор</button>
+          <button type="button">Штучний інтелект</button>
+          <button type="button">Коти</button>
+          <button type="button">Собаки</button>
+        </div>
+        <form id="joke-form" class="joke-form">
+          <label for="joke-input">Або замовте свій анекдот</label>
+          <div class="joke-row">
+            <input id="joke-input" type="text" maxlength="300" autocomplete="off" placeholder="Кіт купує рибу на Привозі">
+            <button type="submit">Розкажи</button>
+          </div>
+        </form>
+      </div>
+      <footer>
+        Анекдоти вигадує ШІ: DeepSeek через <a href="https://deploy.com/">Deploy</a>. До 15 на добу.
+        Не пишіть сюди особистих даних.
+        <span id="jokes-left"></span>
+      </footer>
+    </section>
+
+    <section class="card wide">
       <div class="card-head"><h2>Погода</h2></div>
       <div id="weather" class="content" aria-live="polite"></div>
       <footer>Джерело: <a href="https://open-meteo.com/">Open-Meteo</a></footer>

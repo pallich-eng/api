@@ -1,6 +1,6 @@
 # Відкриті API
 
-Простий сайт на HTML, CSS і JavaScript без фреймворків, збірки та ключів API.
+Простий сайт на HTML, CSS і JavaScript без фреймворків і збірки. Ключ API потрібен лише асистенту.
 Щоб запустити, відкрийте `index.html` у браузері.
 
 | Блок | API |
@@ -13,6 +13,33 @@
 | Випадковий котячий факт | [MeowFacts](https://github.com/wh-iterabb-it/meowfacts) |
 | Столиці 5 випадкових країн | [CountriesNow](https://countriesnow.space/), переклад назв: [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api), прапори: [Flagcdn](https://flagcdn.com/) |
 | Випадкова картина з Чиказького інституту мистецтв | [Art Institute of Chicago](https://api.artic.edu/docs/), резерв: [Wikimedia Commons](https://commons.wikimedia.org/) |
+
+## Асистент-анекдотник
+
+Чат на сторінці звертається до серверної функції [`api/joke.js`](api/joke.js), а вона
+до моделі DeepSeek V4.1 Flash на [Deploy](https://docs.deploy.com/). Асистент працює
+лише на Vercel: якщо відкрити `index.html` з диска, решта блоків працюватиме, а він ні.
+
+Що потрібно в проєкті на Vercel:
+
+1. Змінна середовища `DEPLOY_API_KEY`. Не додавайте ключ у код чи в репозиторій.
+2. База Upstash Redis: **Storage → Create Database → Upstash for Redis**, підключена до
+   цього проєкту зі стандартним префіксом. Вона додає `KV_REST_API_URL` і `KV_REST_API_TOKEN`.
+3. Новий деплой (**Redeploy**), щоб функція побачила змінні.
+
+Обмеження (змінюються в `LIMITS` на початку `api/joke.js`):
+
+| Обмеження | Значення |
+| --- | --- |
+| Запити з одного IP | 15 за добу |
+| Витрати на один IP | $0.10 за 30 днів |
+| Витрати всього сайту | $1 за добу |
+| Довжина повідомлення | 300 символів |
+
+Без Redis асистент не звертається до моделі, щоб не витрачати гроші без обліку.
+IP-адреси не зберігаються, лише їхні хеші.
+
+## Картини
 
 API музею захищене Cloudflare і може блокувати деякі мережі. У такому разі сайт
 бере картину з тієї ж колекції через Wikimedia Commons.

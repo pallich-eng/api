@@ -91,6 +91,33 @@ button:disabled { opacity: 0.5; cursor: default; }
 .muted { color: var(--muted); font-size: 0.9rem; }
 .error { color: var(--error); }
 
+/* Асистент */
+.chat { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; }
+.bubble {
+  align-self: flex-start;
+  max-width: min(85%, 620px);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--bg);
+  white-space: pre-line;
+}
+.bubble.mine { align-self: flex-end; background: var(--accent); color: var(--card); }
+.bubble.error { color: var(--error); }
+.topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.joke-form label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.9rem; }
+.joke-row { display: flex; gap: 8px; }
+.joke-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+}
+.joke-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 /* Погода */
 .cities { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .days { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
