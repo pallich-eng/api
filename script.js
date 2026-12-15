@@ -17,6 +17,10 @@ function el(tag, className = '', ...children) {
   return node;
 }
 
+function formatNumber(value, digits) {
+  return value.toLocaleString('uk-UA', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
 function randomInt(max) {
   return Math.floor(Math.random() * max);
 }
@@ -101,16 +105,98 @@ async function loadRates() {
   const eur = list.find((item) => item.cc === 'EUR');
   if (!usd || !eur) throw new Error('НБУ не повернув курс');
 
-  const format = (value, digits) =>
-    value.toLocaleString('uk-UA', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const row = (name, value) => el('li', '', el('span', '', name), el('strong', '', value));
 
   return el('div', '',
     el('ul', 'rows',
-      row('1 долар США', `${format(usd.rate, 2)} грн`),
-      row('1 євро', `${format(eur.rate, 2)} грн`),
-      row('1 євро в доларах', `$${format(eur.rate / usd.rate, 4)}`)),
+      row('1 долар США', `${formatNumber(usd.rate, 2)} грн`),
+      row('1 євро', `${formatNumber(eur.rate, 2)} грн`),
+      row('1 євро в доларах', `$${formatNumber(eur.rate / usd.rate, 4)}`)),
     el('p', 'muted', `Офіційний курс на ${usd.exchangedate}`));
+}
+
+// ---------- Криптовалюти: CoinGecko ----------
+
+const COINS = [
+  ['bitcoin', 'Bitcoin (BTC)'],
+  ['ethereum', 'Ethereum (ETH)'],
+  ['binancecoin', 'BNB'],
+  ['ripple', 'XRP'],
+  ['solana', 'Solana (SOL)'],
+];
+
+async function loadCrypto() {
+  const params = new URLSearchParams({
+    ids: COINS.map(([id]) => id).join(','),
+    vs_currencies: 'usd',
+    include_24hr_change: true,
+  });
+  const prices = await getJson(`https://api.coingecko.com/api/v3/simple/price?${params}`);
+
+  const rows = COINS.map(([id, name]) => {
+    const { usd, usd_24h_change: change } = prices[id];
+    const value = el('strong', '', `$${formatNumber(usd, usd < 10 ? 4 : 2)}`);
+    if (Number.isFinite(change)) {
+      const sign = change < 0 ? '−' : '+';
+      value.append(el('span', `change ${change < 0 ? 'down' : 'up'}`,
+        `${sign}${formatNumber(Math.abs(change), 2)}%`));
+    }
+    return el('li', '', el('span', '', name), value);
+  });
+  return el('div', '',
+    el('ul', 'rows', ...rows),
+    el('p', 'muted', 'Відсотки: зміна за 24 години'));
+}
+
+// ---------- Золото: Gold API, нафта: OilPriceAPI ----------
+
+async function loadCommodities() {
+  // allSettled: якщо одне з двох API не відповість, друге все одно покажемо.
+  const [gold, oil] = await Promise.allSettled([
+    getJson('https://api.gold-api.com/price/XAU'),
+    getOilPrices(),
+  ]);
+  if (gold.status === 'rejected' && oil.status === 'rejected') throw gold.reason;
+  [gold, oil].forEach((result) => result.reason && console.warn(result.reason));
+
+  const row = (name, unit, price) => el('li', '',
+    el('span', '', name, ' ', el('span', 'muted', unit)),
+    el('strong', '', Number.isFinite(price) ? `$${formatNumber(price, 2)}` : 'немає даних'));
+
+  const content = el('div', '',
+    el('ul', 'rows',
+      row('Золото', 'за унцію', gold.value?.price),
+      row('Нафта Brent', 'за барель', oil.value?.brent),
+      row('Нафта WTI', 'за барель', oil.value?.wti)));
+  if (oil.value) {
+    const time = new Date(oil.value.time).toLocaleString('uk-UA', {
+      timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+    });
+    content.append(el('p', 'muted', `Ціна нафти станом на ${time} за Києвом`));
+  }
+  return content;
+}
+
+// Без ключа OilPriceAPI дозволяє 25 запитів на добу,
+// тому зберігаємо відповідь у браузері на годину.
+async function getOilPrices() {
+  const HOUR = 60 * 60 * 1000;
+  try {
+    const saved = JSON.parse(localStorage.getItem('oil'));
+    if (saved && Date.now() - saved.savedAt < HOUR) return saved;
+  } catch { /* сховище недоступне: просто робимо запит */ }
+
+  const { data } = await getJson('https://api.oilpriceapi.com/v1/demo/prices');
+  const find = (code) => data.prices.find((item) => item.code === code);
+  const brent = find('BRENT_CRUDE_USD');
+  const wti = find('WTI_USD');
+  if (!brent || !wti) throw new Error('OilPriceAPI не повернув ціну нафти');
+
+  const result = { brent: brent.price, wti: wti.price, time: brent.observed_at, savedAt: Date.now() };
+  try {
+    localStorage.setItem('oil', JSON.stringify(result));
+  } catch { /* не критично */ }
+  return result;
 }
 
 // ---------- Котячий факт: MeowFacts ----------
@@ -258,6 +344,8 @@ async function renderPainting({ image, title, details, link, source }) {
 const LOADERS = {
   weather: loadWeather,
   rates: loadRates,
+  crypto: loadCrypto,
+  commodities: loadCommodities,
   cat: loadCat,
   capitals: loadCapitals,
   art: loadArt,

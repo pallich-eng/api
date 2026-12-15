@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>П'ять відкритих API</title>
+  <title>Відкриті API</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <h1>П'ять відкритих API</h1>
-    <p>Погода, курс валют, коти, столиці та живопис. Усі дані завантажує ваш браузер.</p>
+    <h1>Відкриті API</h1>
+    <p>Погода, валюти, криптовалюти, золото, нафта, коти, столиці та живопис. Усі дані завантажує ваш браузер.</p>
   </header>
 
   <main>
@@ -23,6 +23,21 @@
       <div class="card-head"><h2>Курс валют</h2></div>
       <div id="rates" class="content" aria-live="polite"></div>
       <footer>Джерело: <a href="https://bank.gov.ua/ua/open-data/api-dev">Національний банк України</a></footer>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Криптовалюти</h2></div>
+      <div id="crypto" class="content" aria-live="polite"></div>
+      <footer>Джерело: <a href="https://www.coingecko.com/">CoinGecko</a></footer>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Золото і нафта</h2></div>
+      <div id="commodities" class="content" aria-live="polite"></div>
+      <footer>
+        Джерела: <a href="https://gold-api.com/">Gold API</a>,
+        <a href="https://www.oilpriceapi.com/">OilPriceAPI</a>
+      </footer>
     </section>
 
     <section class="card">

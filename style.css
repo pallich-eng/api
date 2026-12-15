@@ -7,6 +7,7 @@
   --line: #d8e0e4;
   --accent: #0b6477;
   --error: #a8321f;
+  --up: #1b7340;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -18,6 +19,7 @@
     --line: #2f3e46;
     --accent: #6cc5d8;
     --error: #ff9d8a;
+    --up: #7fd6a0;
   }
 }
 
@@ -107,6 +109,10 @@ button:disabled { opacity: 0.5; cursor: default; }
 .rows li:last-child { border-bottom: 0; }
 .rows strong { margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; }
 .rows img { width: 32px; height: 22px; object-fit: contain; flex: none; }
+
+.change { display: inline-block; min-width: 68px; margin-left: 8px; font-size: 0.9rem; font-weight: 400; }
+.up { color: var(--up); }
+.down { color: var(--error); }
 
 .fact { font-size: 1.2rem; }
 
