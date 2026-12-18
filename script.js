@@ -339,65 +339,142 @@ async function renderPainting({ image, title, details, link, source }) {
       el('p', 'muted', `Завантажено через: ${source}`)));
 }
 
-// ---------- Асистент-анекдотник ----------
-// Браузер звертається до нашої функції /api/joke, а вона вже до моделі. Ключ є лише там.
+// ---------- AI-асистент ----------
+// Браузер звертається до нашої функції /api/assistant, а вона вже до моделі. Ключ є лише там.
+
+const ASSISTANT_MODES = {
+  helper: {
+    greeting: 'Вітаю! Я AI-помічник: поясню складне, підкажу ідею, допоможу з текстом, перекладом чи кодом. Про що розповісти?',
+    label: 'Ваше питання',
+    placeholder: 'Наприклад: як приготувати борщ на двох?',
+    waiting: 'Думаю…',
+    topics: {
+      'Що таке API?': 'Поясни простими словами, що таке API, і наведи приклад із життя.',
+      'Ідея на вечерю': 'Запропонуй просту вечерю на двох за 30 хвилин.',
+      'Написати листа': 'Склади короткий ввічливий лист керівнику з проханням про відпустку на тиждень.',
+      'Вивчити англійську': 'Склади план на тиждень, щоб підтягнути розмовну англійську по 20 хвилин на день.',
+    },
+  },
+  jokes: {
+    greeting: 'Шоб ви були здорові! Про шо вам розказати: за Одесу, за котів чи за той штучний інтелект?',
+    label: 'Або замовте свій анекдот',
+    placeholder: 'Кіт купує рибу на Привозі',
+    waiting: 'Зараз, зараз, згадую…',
+    topics: Object.fromEntries(['Одеса', 'Одеський гумор', 'Штучний інтелект', 'Коти', 'Собаки']
+      .map((topic) => [topic, `Розкажи анекдот. Тема: ${topic}`])),
+  },
+};
+const REMEMBERED_MESSAGES = 6; // стільки попередніх реплік надсилаємо разом із новим питанням
 
 const chat = document.getElementById('chat');
-const jokeForm = document.getElementById('joke-form');
-const jokeInput = document.getElementById('joke-input');
-const topicButtons = document.querySelectorAll('#topics button');
+const topics = document.getElementById('topics');
+const askForm = document.getElementById('ask-form');
+const askInput = document.getElementById('ask-input');
+const modeButtons = document.querySelectorAll('#modes button');
+
+let mode;
+let busy = false;
+// Для кожного режиму своя розмова: бульбашки на екрані та історія для моделі.
+const conversations = Object.fromEntries(Object.entries(ASSISTANT_MODES)
+  .map(([name, { greeting }]) => [name, { bubbles: [el('p', 'bubble', greeting)], history: [] }]));
+
+function setMode(name) {
+  mode = name;
+  const { label, placeholder, topics: modeTopics } = ASSISTANT_MODES[name];
+  modeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.mode === name)));
+  document.getElementById('ask-label').textContent = label;
+  askInput.placeholder = placeholder;
+  topics.replaceChildren(...Object.entries(modeTopics).map(([title, question]) => {
+    const button = el('button', '', title);
+    button.type = 'button';
+    button.addEventListener('click', () => ask(question));
+    return button;
+  }));
+  chat.replaceChildren(...conversations[name].bubbles);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function setBusy(value) {
+  busy = value;
+  document.querySelectorAll('#modes button, #topics button, #ask-form button')
+    .forEach((button) => { button.disabled = value; });
+}
 
 function addBubble(text, className = '') {
   const bubble = el('p', `bubble ${className}`.trim(), text);
+  conversations[mode].bubbles.push(bubble);
   chat.append(bubble);
   chat.scrollTop = chat.scrollHeight;
   return bubble;
 }
 
-async function askJoke(message) {
-  const controls = [...topicButtons, jokeForm.querySelector('button')];
-  controls.forEach((button) => { button.disabled = true; });
-  addBubble(message, 'mine');
-  const answer = addBubble('Зараз, зараз, згадую…');
+async function ask(question) {
+  if (busy) return;
+  setBusy(true);
+  const { history } = conversations[mode];
+  addBubble(question, 'mine');
+  const bubble = addBubble(ASSISTANT_MODES[mode].waiting, 'waiting');
 
   try {
-    const response = await fetch('/api/joke', {
+    const response = await fetch('/api/assistant', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message }),
-      signal: AbortSignal.timeout(45000),
+      body: JSON.stringify({
+        mode,
+        messages: [
+          ...(mode === 'helper' ? history.slice(-REMEMBERED_MESSAGES) : []),
+          { role: 'user', content: question },
+        ],
+      }),
+      signal: AbortSignal.timeout(70000),
     });
     const data = await response.json();
-    answer.textContent = data.joke ?? data.message;
-    answer.classList.toggle('error', !response.ok);
     if (response.ok) {
-      document.getElementById('jokes-left').textContent = `Лишилося сьогодні: ${data.remaining}.`;
+      bubble.textContent = data.answer;
+      history.push(
+        { role: 'user', content: question },
+        { role: 'assistant', content: data.answer.slice(0, 2000) });
+      document.getElementById('requests-left').textContent = `Лишилося сьогодні: ${data.remaining}.`;
+    } else {
+      bubble.textContent = data.message;
+      bubble.classList.add('error');
     }
   } catch (error) {
     // Немає інтернету або сервер відповів не тим, чого ми чекали.
-    console.error('joke', error);
-    answer.textContent = navigator.onLine
+    console.error('assistant', error);
+    bubble.textContent = navigator.onLine
       ? 'Я вам кричу через увесь двір, а ви не чуєте! Спробуйте ще раз за хвилинку.'
       : 'Інтернет пішов на Ланжерон купатися. Як повернеться, спитайте ще раз.';
-    answer.classList.add('error');
+    bubble.classList.add('error');
   } finally {
-    controls.forEach((button) => { button.disabled = false; });
-    chat.scrollTop = chat.scrollHeight;
+    bubble.classList.remove('waiting');
+    setBusy(false);
+    // Показуємо початок відповіді, навіть якщо вона довша за вікно чату.
+    chat.scrollTop = bubble.offsetTop - chat.offsetTop - 60;
   }
 }
 
-topicButtons.forEach((button) => {
-  button.addEventListener('click', () => askJoke(`Розкажи анекдот. Тема: ${button.textContent}`));
+modeButtons.forEach((button) => {
+  button.addEventListener('click', () => setMode(button.dataset.mode));
 });
 
-jokeForm.addEventListener('submit', (event) => {
+askForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  const message = jokeInput.value.trim();
-  // Enter спрацьовує навіть тоді, коли кнопка вимкнена
-  if (!message || jokeForm.querySelector('button').disabled) return;
-  jokeInput.value = '';
-  askJoke(message);
+  const question = askInput.value.trim();
+  if (!question || busy) return;
+  askInput.value = '';
+  ask(question);
 });
+
+// Enter надсилає, Shift+Enter додає новий рядок.
+askInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    askForm.requestSubmit();
+  }
+});
+
+setMode('helper');
 
 // ---------- Запуск ----------
 

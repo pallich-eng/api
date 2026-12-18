@@ -92,7 +92,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 .error { color: var(--error); }
 
 /* Асистент */
-.chat { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; }
+.chat { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; }
 .bubble {
   align-self: flex-start;
   max-width: min(85%, 620px);
@@ -103,10 +103,17 @@ button:disabled { opacity: 0.5; cursor: default; }
 }
 .bubble.mine { align-self: flex-end; background: var(--accent); color: var(--card); }
 .bubble.error { color: var(--error); }
+.bubble.waiting { color: var(--muted); animation: pulse 1.2s ease-in-out infinite alternate; }
+@keyframes pulse { to { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .bubble.waiting { animation: none; } }
+.modes { display: flex; gap: 8px; }
+.card-head:has(.modes) { flex-wrap: wrap; }
+.modes button[aria-pressed="true"] { background: var(--accent); color: var(--card); opacity: 1; }
 .topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
-.joke-form label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.9rem; }
-.joke-row { display: flex; gap: 8px; }
-.joke-row input {
+.ask-form label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.9rem; }
+.ask-row { display: flex; align-items: flex-end; gap: 8px; }
+.ask-row textarea {
+  resize: vertical;
   flex: 1;
   min-width: 0;
   padding: 8px 12px;
@@ -116,7 +123,7 @@ button:disabled { opacity: 0.5; cursor: default; }
   color: var(--text);
   font: inherit;
 }
-.joke-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ask-row textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Погода */
 .cities { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }

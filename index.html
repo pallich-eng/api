@@ -9,35 +9,33 @@
 <body>
   <header>
     <h1>Відкриті API</h1>
-    <p>Погода, валюти, криптовалюти, золото, нафта, коти, столиці та живопис. Усі дані завантажує ваш браузер.</p>
+    <p>AI-асистент, погода, валюти, криптовалюти, золото, нафта, коти, столиці та живопис. Наживо, просто з браузера.</p>
   </header>
 
   <main>
     <section class="card wide">
-      <div class="card-head"><h2>Асистент-анекдотник</h2></div>
+      <div class="card-head">
+        <h2>AI-асистент</h2>
+        <div id="modes" class="modes" role="group" aria-label="Режим асистента">
+          <button type="button" data-mode="helper" aria-pressed="true">Помічник</button>
+          <button type="button" data-mode="jokes" aria-pressed="false">Анекдоти</button>
+        </div>
+      </div>
       <div class="content">
-        <div id="chat" class="chat" role="log" aria-label="Розмова з асистентом">
-          <p class="bubble">Шоб ви були здорові! Про шо вам розказати: за Одесу, за котів чи за той штучний інтелект?</p>
-        </div>
-        <div id="topics" class="topics">
-          <button type="button">Одеса</button>
-          <button type="button">Одеський гумор</button>
-          <button type="button">Штучний інтелект</button>
-          <button type="button">Коти</button>
-          <button type="button">Собаки</button>
-        </div>
-        <form id="joke-form" class="joke-form">
-          <label for="joke-input">Або замовте свій анекдот</label>
-          <div class="joke-row">
-            <input id="joke-input" type="text" maxlength="300" autocomplete="off" placeholder="Кіт купує рибу на Привозі">
-            <button type="submit">Розкажи</button>
+        <div id="chat" class="chat" role="log" aria-label="Розмова з асистентом"></div>
+        <div id="topics" class="topics"></div>
+        <form id="ask-form" class="ask-form">
+          <label id="ask-label" for="ask-input"></label>
+          <div class="ask-row">
+            <textarea id="ask-input" rows="2" maxlength="1000"></textarea>
+            <button type="submit">Надіслати</button>
           </div>
         </form>
       </div>
       <footer>
-        Анекдоти вигадує ШІ: DeepSeek через <a href="https://deploy.com/">Deploy</a>. До 15 на добу.
-        Не пишіть сюди особистих даних.
-        <span id="jokes-left"></span>
+        Відповідає ШІ: DeepSeek через <a href="https://deploy.com/">Deploy</a>. Він може помилятися, тому важливе перевіряйте.
+        До 15 запитів на добу. Не пишіть сюди особистих даних.
+        <span id="requests-left"></span>
       </footer>
     </section>
 
