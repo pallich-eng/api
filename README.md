@@ -12,7 +12,7 @@
 | Нафта Brent і WTI | [OilPriceAPI](https://www.oilpriceapi.com/): без ключа 25 запитів на добу, тому ціна зберігається в браузері на годину |
 | Випадковий котячий факт | [MeowFacts](https://github.com/wh-iterabb-it/meowfacts) |
 | Столиці 5 випадкових країн | [CountriesNow](https://countriesnow.space/), переклад назв: [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api), прапори: [Flagcdn](https://flagcdn.com/) |
-| Випадкова картина з Чиказького інституту мистецтв | [Art Institute of Chicago](https://api.artic.edu/docs/), резерв: [Wikimedia Commons](https://commons.wikimedia.org/) |
+| Випадкова картина з музею | [Cleveland Museum of Art](https://openaccess-api.clevelandart.org/) |
 
 ## AI-асистент
 
@@ -42,8 +42,3 @@
 
 Без Redis асистент не звертається до моделі, щоб не витрачати гроші без обліку.
 IP-адреси не зберігаються, лише їхні хеші.
-
-## Картини
-
-API музею захищене Cloudflare і може блокувати деякі мережі. У такому разі сайт
-бере картину з тієї ж колекції через Wikimedia Commons.

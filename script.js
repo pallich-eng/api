@@ -259,84 +259,65 @@ async function translateCapital(name, countryCode) {
   }
 }
 
-// ---------- Картина: Art Institute of Chicago ----------
+// ---------- Картина: Музей мистецтв Клівленда ----------
+
+// Відділи музею та кількість картин у вільному доступі.
+// В інших відділах багато сторінок рукописів, тому їх не беремо.
+const ART_DEPARTMENTS = [
+  ['European Painting and Sculpture', 310],
+  ['Modern European Painting and Sculpture', 320],
+  ['American Painting and Sculpture', 240],
+];
 
 async function loadArt() {
   try {
-    return await paintingFromMuseum();
+    return await randomPainting();
   } catch (error) {
-    // Cloudflare музею блокує частину мереж. Тоді беремо картину
-    // з тієї ж колекції, але з Wikimedia Commons.
-    console.warn('API музею недоступне, використовую Wikimedia Commons:', error);
-    return paintingFromCommons();
+    console.warn('Картина не завантажилася, пробую іншу:', error);
+    return randomPainting();
   }
 }
 
-async function paintingFromMuseum() {
+async function randomPainting() {
+  // Одне випадкове число на всі відділи, щоб кожна картина мала рівні шанси.
+  let skip = randomInt(ART_DEPARTMENTS.reduce((sum, [, count]) => sum + count, 0));
+  const [department] = ART_DEPARTMENTS.find(([, count]) => {
+    if (skip < count) return true;
+    skip -= count;
+    return false;
+  });
+
   const params = new URLSearchParams({
-    'query[term][artwork_type_id]': 1, // 1 = живопис
-    fields: 'id,title,image_id,artist_display,date_display,is_public_domain',
-    limit: 20,
-    page: 1 + randomInt(100),
+    department,
+    skip,
+    limit: 1,
+    type: 'Painting',
+    has_image: 1,
+    cc0: 1, // лише картини у вільному доступі
+    fields: 'title,creators,creation_date,images,url',
   });
-  const { data, config } = await getJson(`https://api.artic.edu/api/v1/artworks/search?${params}`);
-  const [art] = pickRandom(data.filter((item) => item.image_id && item.is_public_domain), 1);
-  if (!art) throw new Error('На цій сторінці немає картин із зображенням');
+  const { data: [art] } = await getJson(`https://openaccess-api.clevelandart.org/api/artworks/?${params}`);
+  if (!art?.images?.web?.url) throw new Error('Музей не повернув картину');
 
-  return renderPainting({
-    image: `${config.iiif_url}/${art.image_id}/full/843,/0/default.jpg`,
-    title: art.title,
-    details: [art.artist_display, art.date_display].filter(Boolean).join(', '),
-    link: `https://www.artic.edu/artworks/${art.id}`,
-    source: 'API музею',
-  });
-}
-
-async function paintingFromCommons() {
-  const params = new URLSearchParams({
-    action: 'query',
-    format: 'json',
-    formatversion: 2,
-    origin: '*',
-    generator: 'search',
-    gsrsearch: 'incategory:"Paintings in the Art Institute of Chicago" intitle:"Art Institute of Chicago"',
-    gsrnamespace: 6,
-    gsrsort: 'random',
-    gsrlimit: 50, // відповідь кешується, тому беремо багато й вибираємо самі
-    prop: 'imageinfo',
-    iiprop: 'url',
-    iiurlwidth: 960,
-  });
-  const { query } = await getJson(`https://commons.wikimedia.org/w/api.php?${params}`);
-  const [page] = pickRandom((query?.pages ?? []).filter((item) => item.imageinfo?.[0]?.thumburl), 1);
-  if (!page) throw new Error('Wikimedia Commons не повернула картину');
-
-  // Назва файлу: "File:Автор - Назва - 1933.10 - Art Institute of Chicago.jpg"
-  const parts = page.title.replace(/^File:/, '').replace(/\.\w+$/, '').split(' - ');
-  const hasAuthor = parts.length >= 4;
-  return renderPainting({
-    image: page.imageinfo[0].thumburl,
-    title: hasAuthor ? parts.slice(1, -2).join(' - ') : parts[0],
-    details: hasAuthor ? parts[0].replace(/^Anonymous$/, 'Невідомий автор') : '',
-    link: page.imageinfo[0].descriptionurl,
-    source: 'Wikimedia Commons',
-  });
-}
-
-async function renderPainting({ image, title, details, link, source }) {
   const img = el('img');
-  img.alt = title;
-  img.src = image;
-  await img.decode(); // показуємо картку, коли зображення вже завантажене
+  img.alt = art.title;
+  // Показуємо картку, коли зображення вже завантажене, але не чекаємо вічно.
+  await new Promise((resolve, reject) => {
+    const fail = () => reject(new Error('Зображення не завантажилося'));
+    img.addEventListener('load', resolve);
+    img.addEventListener('error', fail);
+    setTimeout(fail, 20000);
+    img.src = art.images.web.url;
+  });
 
-  const anchor = el('a', '', title);
-  anchor.href = link;
+  const link = el('a', '', art.title);
+  link.href = art.url;
+  const author = art.creators?.[0]?.description ?? 'Невідомий автор';
   return el('figure', '',
     img,
     el('figcaption', '',
-      el('p', '', anchor),
-      el('p', 'muted', details),
-      el('p', 'muted', `Завантажено через: ${source}`)));
+      el('p', '', link),
+      el('p', 'muted', [author, art.creation_date].filter(Boolean).join(', '))));
 }
 
 // ---------- AI-асистент ----------

@@ -14,12 +14,10 @@
 
   <main>
     <section class="card wide">
-      <div class="card-head">
-        <h2>AI-асистент</h2>
-        <div id="modes" class="modes" role="group" aria-label="Режим асистента">
-          <button type="button" data-mode="helper" aria-pressed="true">Помічник</button>
-          <button type="button" data-mode="jokes" aria-pressed="false">Анекдоти</button>
-        </div>
+      <div class="card-head"><h2>AI-асистент</h2></div>
+      <div id="modes" class="modes" role="group" aria-label="Режим асистента">
+        <button type="button" data-mode="helper" aria-pressed="true">💬 Помічник</button>
+        <button type="button" data-mode="jokes" aria-pressed="false">😄 Анекдоти</button>
       </div>
       <div class="content">
         <div id="chat" class="chat" role="log" aria-label="Розмова з асистентом"></div>
@@ -90,11 +88,13 @@
 
     <section class="card">
       <div class="card-head">
-        <h2>Картина з Чикаго</h2>
+        <h2>Картина з музею</h2>
         <button type="button" data-reload="art">Інша картина</button>
       </div>
       <div id="art" class="content" aria-live="polite"></div>
-      <footer>Колекція: <a href="https://www.artic.edu/">Чиказький інститут мистецтв</a></footer>
+      <footer>
+        Джерело: <a href="https://openaccess-api.clevelandart.org/">Музей мистецтв Клівленда, США</a>
+      </footer>
     </section>
   </main>
 
